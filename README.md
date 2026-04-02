@@ -4,8 +4,8 @@
  ૮₍ ´ ꒳ `₎ა ~ ♡ ♡ ♡ ♡
 
 <div style="display: flex; justify-content: start; align-items: center; gap: 10px;">
-<img src="./assets/example2.gif" width="280px">
-<img src="./assets/screenshot1.png" width="150px">
+<img src="https://github.com/user-attachments/assets/6cdb808b-b36c-4571-b814-6d544408d678" width="280px">
+<img src="https://github.com/user-attachments/assets/a40678d4-554d-42a7-8c72-a638c0f6b115" width="150px">
 </div>
 
 
