@@ -1,66 +1,23 @@
-const defaults = {
-  theme: 'dark',
-  fontSize: 14,
-  fontFamily: 'monospace',
-  bgImage: '',
-  bgOpacity: 1,
-  bgBlur: 0,
-  keyColor: '#9cdcfe',
-  stringColor: '#ce9178',
-  numberColor: '#b5cea8',
-  booleanColor: '#569cd6',
-  collapseInitially: false,
-  showTypes: false
-};
+const DEFAULTS = { theme: 'dark', fontSize: 14, fontFamily: 'monospace', bgImage: '', bgDataUrl: '', bgOpacity: 1, bgBlur: 0, keyColor: '#9cdcfe', stringColor: '#ce9178', numberColor: '#b5cea8', booleanColor: '#569cd6', nullColor: '#569cd6', collapseInitially: false, showTypes: false };
+const SETTING_KEYS = Object.keys(DEFAULTS);
 
-const elements = {
-  theme: document.getElementById('theme'),
-  fontSize: document.getElementById('fontSize'),
-  fontFamily: document.getElementById('fontFamily'),
-  bgImage: document.getElementById('bgImage'),
-  bgOpacity: document.getElementById('bgOpacity'),
-  bgBlur: document.getElementById('bgBlur'),
-  keyColor: document.getElementById('keyColor'),
-  stringColor: document.getElementById('stringColor'),
-  numberColor: document.getElementById('numberColor'),
-  booleanColor: document.getElementById('booleanColor'),
-  collapseInitially: document.getElementById('collapseInitially'),
-  showTypes: document.getElementById('showTypes')
-};
+const els = SETTING_KEYS.reduce((a, k) => (a[k] = document.getElementById(k), a), {});
 
-function loadSettings() {
-  chrome.storage.local.get(defaults, (items) => {
-    for (const key in elements) {
-      if (elements[key]) {
-        if (elements[key].type === 'checkbox') {
-          elements[key].checked = items[key];
-        } else {
-          elements[key].value = items[key];
-        }
-      }
+const load = () => chrome.storage.local.get(DEFAULTS, items => Object.entries(els).forEach(([k, v]) => v && (v.type === 'checkbox' ? v.checked = items[k] : v.value = items[k])));
+
+const save = e => {
+  const k = e.target.id, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  chrome.storage.local.set({ [k]: v }, () => {
+    if (k === 'bgImage' && v) {
+      chrome.runtime.sendMessage({ type: 'fetchImage', url: v }, r => {
+        if (r?.dataUrl) chrome.storage.local.set({ bgDataUrl: r.dataUrl });
+      });
     }
   });
-}
+};
 
-function saveSetting(e) {
-  const key = e.target.id;
-  const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-  chrome.storage.local.set({ [key]: value });
-}
+const reset = () => chrome.storage.local.set(DEFAULTS, load);
 
-function resetSettings() {
-  chrome.storage.local.set(defaults, () => {
-    loadSettings();
-  });
-}
-
-document.addEventListener('DOMContentLoaded', loadSettings);
-
-for (const key in elements) {
-  if (elements[key]) {
-    elements[key].addEventListener('change', saveSetting);
-    elements[key].addEventListener('input', saveSetting);
-  }
-}
-
-document.getElementById('resetBtn').addEventListener('click', resetSettings);
+document.addEventListener('DOMContentLoaded', load);
+Object.values(els).forEach(el => el && (el.addEventListener('change', save), el.addEventListener('input', save)));
+document.getElementById('resetBtn').addEventListener('click', reset);
